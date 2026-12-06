@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/exception/StokTidakCukupException.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/exception/SimapagException.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/exception/ValidasiInputException.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/exception/DatabaseAksesException.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/model/Exportable.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/model/Personel.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/model/AnggotaBiasa.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/model/PengurusInti.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/model/AlatOutdoor.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/model/TransaksiPeminjaman.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/Main.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/pattern/DatabaseConnection.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/dao/PersonelDAO.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/dao/AlatDAO.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/dao/TransaksiDAO.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/service/TransaksiService.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/util/CsvExporterWorker.java</file>
+            <file>file:/D:/SIMAPAG/src/com/mapagratwa/simapag/view/MainFrame.java</file>
+            <file>file:/D:/SIMAPAG/src/simapag/SIMAPAG.java</file>
+        </group>
+    </open-files>
+</project-private>

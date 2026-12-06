@@ -1,4 +1,4 @@
-// Atribusi AI: Antarmuka Swing MainFrame dibuat dengan bantuan AI untuk mengintegrasikan seluruh operasi CRUD, transaksi, dan ekspor laporan.
+// Atribusi AI: Antarmuka Swing MainFrame diperbarui dengan bantuan AI untuk mengintegrasikan CRUD, transaksi, dan ekspor laporan secara polimorfik tanpa instanceof.
 package com.mapagratwa.simapag.view;
 
 import com.mapagratwa.simapag.dao.*;
@@ -248,7 +248,11 @@ public class MainFrame extends JFrame {
     private void aksiUbahAlat() {
         try {
             validasiTeks(txtKodeAlat.getText(), "Kode Alat");
+            validasiTeks(txtNamaAlat.getText(), "Nama Alat");
+            validasiTeks(txtKategori.getText(), "Kategori");
             int stok = Integer.parseInt(txtStok.getText().trim());
+            if (stok < 0) throw new ValidasiInputException("Stok tidak boleh negatif");
+
             AlatOutdoor alat = new AlatOutdoor(
                     txtKodeAlat.getText().trim(), txtNamaAlat.getText().trim(),
                     txtKategori.getText().trim(), stok, txtKondisi.getText().trim()
@@ -256,7 +260,9 @@ public class MainFrame extends JFrame {
             alatDAO.update(alat);
             refreshAllData();
             JOptionPane.showMessageDialog(this, "Data alat berhasil diperbarui.");
-        } catch (Exception ex) {
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Kolom Stok harus berupa angka.", "Validasi", JOptionPane.WARNING_MESSAGE);
+        } catch (SimapagException ex) {
             JOptionPane.showMessageDialog(this, "Gagal mengubah alat: " + ex.getMessage(), "Error", JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -415,12 +421,11 @@ public class MainFrame extends JFrame {
             List<Personel> list = personelDAO.getAll();
             modelPersonel.setRowCount(0);
             cmbPeminjam.removeAllItems();
-            // Pemrosesan polimorfik tanpa instanceof
+            // Pemrosesan polimorfik murni tanpa instanceof
             for (Personel p : list) {
-                String status = (p.getBatasPinjamAlat() > 3) ? "Pengurus Inti" : "Anggota Biasa";
-                String ket = (p instanceof PengurusInti pi) ? pi.getJabatan() : ((AnggotaBiasa) p).getAngkatan();
                 modelPersonel.addRow(new Object[]{
-                        p.getIdPersonel(), p.getNama(), p.getNia(), status, ket,
+                        p.getIdPersonel(), p.getNama(), p.getNia(),
+                        p.getJenisPeran(), p.getDetailKeterangan(),
                         p.getBatasPinjamAlat() + " unit", "Rp " + p.hitungDendaTerlambat(1)
                 });
                 cmbPeminjam.addItem(p);

@@ -1,4 +1,4 @@
-// Atribusi AI: Kerangka abstract class Personel dibuat dengan bantuan AI sebagai kelas induk polimorfisme.
+// Atribusi AI: Kerangka abstract class Personel diperbarui dengan bantuan AI untuk mendukung pemrosesan polimorfik penuh tanpa instanceof.
 package com.mapagratwa.simapag.model;
 
 public abstract class Personel {
@@ -14,6 +14,8 @@ public abstract class Personel {
 
     public abstract int getBatasPinjamAlat();
     public abstract double hitungDendaTerlambat(int hariTerlambat);
+    public abstract String getJenisPeran();
+    public abstract String getDetailKeterangan();
 
     public String getIdPersonel() { return idPersonel; }
     public String getNama() { return nama; }

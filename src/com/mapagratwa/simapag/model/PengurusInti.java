@@ -1,4 +1,4 @@
-// Atribusi AI: Kelas turunan PengurusInti dibuat dengan bantuan AI untuk implementasi method polimorfik.
+// Atribusi AI: Kelas turunan PengurusInti diperbarui dengan bantuan AI untuk implementasi method polimorfik.
 package com.mapagratwa.simapag.model;
 
 public class PengurusInti extends Personel {
@@ -17,6 +17,16 @@ public class PengurusInti extends Personel {
     @Override
     public double hitungDendaTerlambat(int hariTerlambat) {
         return hariTerlambat * 2000.0;
+    }
+
+    @Override
+    public String getJenisPeran() {
+        return "Pengurus Inti";
+    }
+
+    @Override
+    public String getDetailKeterangan() {
+        return jabatan;
     }
 
     public String getJabatan() { return jabatan; }

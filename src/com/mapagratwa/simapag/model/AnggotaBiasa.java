@@ -1,4 +1,4 @@
-// Atribusi AI: Kelas turunan AnggotaBiasa dibuat dengan bantuan AI untuk implementasi method polimorfik.
+// Atribusi AI: Kelas turunan AnggotaBiasa diperbarui dengan bantuan AI untuk implementasi method polimorfik.
 package com.mapagratwa.simapag.model;
 
 public class AnggotaBiasa extends Personel {
@@ -17,6 +17,16 @@ public class AnggotaBiasa extends Personel {
     @Override
     public double hitungDendaTerlambat(int hariTerlambat) {
         return hariTerlambat * 5000.0;
+    }
+
+    @Override
+    public String getJenisPeran() {
+        return "Anggota Biasa";
+    }
+
+    @Override
+    public String getDetailKeterangan() {
+        return angkatan;
     }
 
     public String getAngkatan() { return angkatan; }

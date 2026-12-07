@@ -24,6 +24,9 @@ public class AlatDAO {
                 stmt.executeUpdate();
             }
         } catch (SQLException e) {
+            if ("23000".equals(e.getSQLState())) {
+                throw new DatabaseAksesException("Kode alat sudah terdaftar, gunakan kode lain.");
+            }
             throw new DatabaseAksesException(e.getMessage());
         }
     }
@@ -77,6 +80,10 @@ public class AlatDAO {
                 stmt.executeUpdate();
             }
         } catch (SQLException e) {
+            if ("23000".equals(e.getSQLState())) {
+                throw new DatabaseAksesException(
+                        "Alat tidak dapat dihapus karena masih tercatat dalam riwayat transaksi peminjaman.");
+            }
             throw new DatabaseAksesException(e.getMessage());
         }
     }

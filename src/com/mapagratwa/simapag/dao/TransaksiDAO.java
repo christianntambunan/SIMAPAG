@@ -1,4 +1,4 @@
-// Atribusi AI: Kelas TransaksiDAO dibuat dengan bantuan AI untuk mencatat dan memuat riwayat peminjaman dari MySQL.
+// Atribusi AI: Kelas TransaksiDAO dibuat dan diperbarui dengan bantuan AI untuk mencatat, memuat, memperbarui status, dan menghapus riwayat peminjaman dari MySQL.
 package com.mapagratwa.simapag.dao;
 
 import com.mapagratwa.simapag.exception.DatabaseAksesException;
@@ -73,6 +73,19 @@ public class TransaksiDAO {
             try (PreparedStatement stmt = conn.prepareStatement(sql)) {
                 stmt.setString(1, statusBaru);
                 stmt.setInt(2, idTransaksi);
+                stmt.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new DatabaseAksesException(e.getMessage());
+        }
+    }
+
+    public void delete(int idTransaksi) throws DatabaseAksesException {
+        String sql = "DELETE FROM transaksi_peminjaman WHERE id_transaksi = ?";
+        try {
+            Connection conn = DatabaseConnection.getInstance().getConnection();
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, idTransaksi);
                 stmt.executeUpdate();
             }
         } catch (SQLException e) {

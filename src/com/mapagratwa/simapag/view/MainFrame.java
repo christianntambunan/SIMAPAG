@@ -1,4 +1,4 @@
-// Atribusi AI: Antarmuka Swing MainFrame dirancang ulang dengan tata letak Sidebar-CardLayout, Split Form-Tabel, dan tema Navy-Amber.
+// Atribusi AI: Antarmuka Swing MainFrame ditingkatkan dengan kartu statistik ringkasan, pewarnaan status tabel, efek hover tombol, dan fitur hapus riwayat transaksi.
 package com.mapagratwa.simapag.view;
 
 import com.mapagratwa.simapag.dao.*;
@@ -14,6 +14,8 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -21,10 +23,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class MainFrame extends JFrame {
-    // Palet Warna Tema Ekspedisi (Navy Slate & Amber)
-    private static final Color SIDEBAR_BG = new Color(30, 41, 59);        // Navy Gelap
+    // Palet Warna Tema Ekspedisi (Navy Slate, Teal & Amber)
+    private static final Color SIDEBAR_BG = new Color(24, 34, 48);        // Navy Gelap
     private static final Color SIDEBAR_AKTIF = new Color(217, 119, 6);    // Oranye Amber
-    private static final Color SIDEBAR_NONAKTIF = new Color(51, 65, 85);  // Slate Abu
+    private static final Color SIDEBAR_NONAKTIF = new Color(45, 58, 77);  // Slate Abu
     private static final Color HEADER_TABEL = new Color(30, 58, 95);      // Biru Ekspedisi
     private static final Color LATAR_UTAMA = new Color(241, 245, 249);    // Abu Terang Bersih
     private static final Color BARIS_GENAP = new Color(248, 250, 252);
@@ -33,6 +35,7 @@ public class MainFrame extends JFrame {
     private static final Color AKSI_UBAH = new Color(37, 99, 235);        // Biru Cerah
     private static final Color AKSI_HAPUS = new Color(220, 38, 38);       // Merah
     private static final Color AKSI_EKSPOR = new Color(217, 119, 6);      // Amber
+    private static final Color AKSI_NETRAL = new Color(100, 116, 139);    // Abu Slate
 
     private final AlatDAO alatDAO = new AlatDAO();
     private final PersonelDAO personelDAO = new PersonelDAO();
@@ -42,7 +45,11 @@ public class MainFrame extends JFrame {
     private CardLayout cardLayout;
     private JPanel contentCards;
     private final List<JButton> menuButtons = new ArrayList<>();
+    private int activeMenuIndex = 0;
     private JLabel lblStatusBar;
+
+    // Label Kartu Statistik Mini (Tab Alat)
+    private JLabel lblKpiJenisAlat, lblKpiTotalUnit, lblKpiPerluPerhatian;
 
     // Komponen Tab Alat
     private JTextField txtKodeAlat, txtNamaAlat, txtKategori, txtStok, txtKondisi, txtCariAlat;
@@ -64,7 +71,7 @@ public class MainFrame extends JFrame {
 
     public MainFrame() {
         setTitle("SIMAPAG — Sistem Informasi Manajemen Perlengkapan & Anggota Mapagratwa");
-        setSize(1080, 660);
+        setSize(1120, 680);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
@@ -88,16 +95,16 @@ public class MainFrame extends JFrame {
 
     private JPanel createSidebar() {
         JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setPreferredSize(new Dimension(215, 0));
+        sidebar.setPreferredSize(new Dimension(220, 0));
         sidebar.setBackground(SIDEBAR_BG);
-        sidebar.setBorder(BorderFactory.createEmptyBorder(18, 14, 18, 14));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(20, 14, 18, 14));
 
-        JPanel brandPanel = new JPanel(new GridLayout(3, 1, 0, 2));
+        JPanel brandPanel = new JPanel(new GridLayout(3, 1, 0, 3));
         brandPanel.setBackground(SIDEBAR_BG);
         brandPanel.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, SIDEBAR_NONAKTIF));
 
         JLabel lblLogo = new JLabel("SIMAPAG v2.0");
-        lblLogo.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        lblLogo.setFont(new Font("Segoe UI", Font.BOLD, 21));
         lblLogo.setForeground(SIDEBAR_AKTIF);
 
         JLabel lblOrg = new JLabel("MAPAGRATWA");
@@ -107,7 +114,7 @@ public class MainFrame extends JFrame {
         JLabel lblDesc = new JLabel("Logistik & Keanggotaan");
         lblDesc.setFont(new Font("Segoe UI", Font.PLAIN, 11));
         lblDesc.setForeground(new Color(148, 163, 184));
-        lblDesc.setBorder(BorderFactory.createEmptyBorder(0, 0, 12, 0));
+        lblDesc.setBorder(BorderFactory.createEmptyBorder(0, 0, 14, 0));
 
         brandPanel.add(lblLogo);
         brandPanel.add(lblOrg);
@@ -117,9 +124,9 @@ public class MainFrame extends JFrame {
         navList.setBackground(SIDEBAR_BG);
         navList.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
-        JButton btnMenuAlat = createNavButton("Inventaris Alat", "ALAT", 0);
-        JButton btnMenuPersonel = createNavButton("Data Personel", "PERSONEL", 1);
-        JButton btnMenuTransaksi = createNavButton("Sirkulasi Pinjam", "TRANSAKSI", 2);
+        JButton btnMenuAlat = createNavButton("  Inventaris Alat", "ALAT", 0);
+        JButton btnMenuPersonel = createNavButton("  Data Personel", "PERSONEL", 1);
+        JButton btnMenuTransaksi = createNavButton("  Sirkulasi Pinjam", "TRANSAKSI", 2);
 
         menuButtons.add(btnMenuAlat);
         menuButtons.add(btnMenuPersonel);
@@ -150,12 +157,23 @@ public class MainFrame extends JFrame {
         btn.setBorderPainted(false);
         btn.setFocusPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        btn.setBorder(BorderFactory.createEmptyBorder(11, 12, 11, 12));
         btn.addActionListener(e -> pilihHalaman(cardName, index));
+        btn.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (activeMenuIndex != index) btn.setBackground(SIDEBAR_NONAKTIF.brighter());
+            }
+            @Override
+            public void mouseExited(MouseEvent e) {
+                if (activeMenuIndex != index) btn.setBackground(SIDEBAR_NONAKTIF);
+            }
+        });
         return btn;
     }
 
     private void pilihHalaman(String cardName, int activeIndex) {
+        activeMenuIndex = activeIndex;
         cardLayout.show(contentCards, cardName);
         for (int i = 0; i < menuButtons.size(); i++) {
             menuButtons.get(i).setBackground(i == activeIndex ? SIDEBAR_AKTIF : SIDEBAR_NONAKTIF);
@@ -167,7 +185,7 @@ public class MainFrame extends JFrame {
         bar.setBackground(new Color(226, 232, 240));
         bar.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(203, 213, 225)),
-                BorderFactory.createEmptyBorder(6, 16, 6, 16)));
+                BorderFactory.createEmptyBorder(7, 16, 7, 16)));
         lblStatusBar = new JLabel("Memuat ringkasan data...");
         lblStatusBar.setFont(new Font("Segoe UI", Font.BOLD, 11));
         lblStatusBar.setForeground(SIDEBAR_BG);
@@ -182,9 +200,8 @@ public class MainFrame extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         panel.add(createPageTitle("Manajemen Perlengkapan Outdoor", "Kelola stok peralatan, kondisi fisik, dan ekspor laporan inventaris"), BorderLayout.NORTH);
 
-        // Form Kiri
-        JPanel leftCard = createCardPanel("Input / Edit Perlengkapan", 275);
-        JPanel fields = new JPanel(new GridLayout(10, 1, 4, 4));
+        JPanel leftCard = createCardPanel("Input / Edit Perlengkapan", 285);
+        JPanel fields = new JPanel(new GridLayout(10, 1, 3, 4));
         fields.setBackground(Color.WHITE);
 
         txtKodeAlat = createStyledTextField("");
@@ -204,25 +221,41 @@ public class MainFrame extends JFrame {
         fields.add(createStyledLabel("Kondisi Fisik"));
         fields.add(txtKondisi);
 
-        JPanel formBtns = new JPanel(new GridLayout(3, 1, 0, 6));
+        JPanel formBtns = new JPanel(new GridLayout(4, 1, 0, 6));
         formBtns.setBackground(Color.WHITE);
-        formBtns.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+        formBtns.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
         JButton btnTambah = createStyledButton("+ Tambah Alat", AKSI_SIMPAN);
         JButton btnUbah = createStyledButton("Simpan Perubahan", AKSI_UBAH);
         JButton btnHapus = createStyledButton("Hapus Alat Terpilih", AKSI_HAPUS);
+        JButton btnReset = createStyledButton("Reset Form", AKSI_NETRAL);
         formBtns.add(btnTambah);
         formBtns.add(btnUbah);
         formBtns.add(btnHapus);
+        formBtns.add(btnReset);
 
-        leftCard.add(fields, BorderLayout.CENTER);
-        leftCard.add(formBtns, BorderLayout.SOUTH);
+        JPanel leftWrapper = new JPanel(new BorderLayout());
+        leftWrapper.setBackground(Color.WHITE);
+        leftWrapper.add(fields, BorderLayout.NORTH);
+        leftWrapper.add(formBtns, BorderLayout.SOUTH);
+        leftCard.add(leftWrapper, BorderLayout.NORTH);
 
-        // Tabel & Filter Kanan
+        JPanel rightContainer = new JPanel(new BorderLayout(0, 10));
+        rightContainer.setBackground(LATAR_UTAMA);
+
+        JPanel kpiRow = new JPanel(new GridLayout(1, 3, 10, 0));
+        kpiRow.setBackground(LATAR_UTAMA);
+        lblKpiJenisAlat = new JLabel("0 Jenis");
+        lblKpiTotalUnit = new JLabel("0 Unit");
+        lblKpiPerluPerhatian = new JLabel("0 Item");
+        kpiRow.add(createKpiCard("TOTAL JENIS ALAT", lblKpiJenisAlat, HEADER_TABEL));
+        kpiRow.add(createKpiCard("TOTAL STOK TERSEDIA", lblKpiTotalUnit, AKSI_SIMPAN));
+        kpiRow.add(createKpiCard("KURANG BAIK / STOK MINIM", lblKpiPerluPerhatian, AKSI_EKSPOR));
+
         JPanel rightCard = createCardPanel("Daftar Inventaris Terdaftar", 0);
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 4));
         toolbar.setBackground(Color.WHITE);
         txtCariAlat = createStyledTextField("");
-        txtCariAlat.setColumns(9);
+        txtCariAlat.setColumns(11);
         JButton btnCari = createStyledButton("Cari", AKSI_UBAH);
         JButton btnUrutStok = createStyledButton("Urut Stok", HEADER_TABEL);
         JButton btnEksporAlat = createStyledButton("Ekspor CSV", AKSI_EKSPOR);
@@ -239,6 +272,11 @@ public class MainFrame extends JFrame {
         };
         tblAlat = new JTable(modelAlat);
         styleTable(tblAlat);
+        tblAlat.getColumnModel().getColumn(0).setPreferredWidth(75);
+        tblAlat.getColumnModel().getColumn(1).setPreferredWidth(220);
+        tblAlat.getColumnModel().getColumn(2).setPreferredWidth(110);
+        tblAlat.getColumnModel().getColumn(3).setPreferredWidth(60);
+        tblAlat.getColumnModel().getColumn(4).setPreferredWidth(100);
 
         tblAlat.getSelectionModel().addListSelectionListener(e -> {
             int row = tblAlat.getSelectedRow();
@@ -254,6 +292,16 @@ public class MainFrame extends JFrame {
         btnTambah.addActionListener(e -> aksiTambahAlat());
         btnUbah.addActionListener(e -> aksiUbahAlat());
         btnHapus.addActionListener(e -> aksiHapusAlat());
+        btnReset.addActionListener(e -> {
+            tblAlat.clearSelection();
+            txtKodeAlat.setText("");
+            txtNamaAlat.setText("");
+            txtKategori.setText("");
+            txtStok.setText("");
+            txtKondisi.setText("Baik");
+            txtCariAlat.setText("");
+            loadTabelAlat(false, "");
+        });
         btnUrutStok.addActionListener(e -> loadTabelAlat(true, ""));
         btnCari.addActionListener(e -> loadTabelAlat(false, txtCariAlat.getText().trim()));
         btnEksporAlat.addActionListener(e -> aksiEksporAlat());
@@ -261,8 +309,11 @@ public class MainFrame extends JFrame {
         rightCard.add(toolbar, BorderLayout.NORTH);
         rightCard.add(createStyledScrollPane(tblAlat), BorderLayout.CENTER);
 
+        rightContainer.add(kpiRow, BorderLayout.NORTH);
+        rightContainer.add(rightCard, BorderLayout.CENTER);
+
         panel.add(leftCard, BorderLayout.WEST);
-        panel.add(rightCard, BorderLayout.CENTER);
+        panel.add(rightContainer, BorderLayout.CENTER);
         return panel;
     }
 
@@ -273,8 +324,8 @@ public class MainFrame extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         panel.add(createPageTitle("Data Anggota & Pengurus", "Registrasi personel serta hak batas peminjaman dan tarif denda"), BorderLayout.NORTH);
 
-        JPanel leftCard = createCardPanel("Registrasi Personel", 275);
-        JPanel fields = new JPanel(new GridLayout(10, 1, 4, 4));
+        JPanel leftCard = createCardPanel("Registrasi Personel", 285);
+        JPanel fields = new JPanel(new GridLayout(10, 1, 3, 4));
         fields.setBackground(Color.WHITE);
 
         txtIdPersonel = createStyledTextField("");
@@ -282,6 +333,7 @@ public class MainFrame extends JFrame {
         txtNia = createStyledTextField("");
         cmbJenisPersonel = new JComboBox<>(new String[]{"ANGGOTA", "PENGURUS"});
         cmbJenisPersonel.setBackground(Color.WHITE);
+        cmbJenisPersonel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         txtKeterangan = createStyledTextField("");
 
         fields.add(createStyledLabel("ID Personel"));
@@ -297,14 +349,17 @@ public class MainFrame extends JFrame {
 
         JPanel formBtns = new JPanel(new GridLayout(2, 1, 0, 6));
         formBtns.setBackground(Color.WHITE);
-        formBtns.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+        formBtns.setBorder(BorderFactory.createEmptyBorder(12, 0, 0, 0));
         JButton btnTambah = createStyledButton("+ Simpan Personel", AKSI_SIMPAN);
         JButton btnHapus = createStyledButton("Hapus Personel Terpilih", AKSI_HAPUS);
         formBtns.add(btnTambah);
         formBtns.add(btnHapus);
 
-        leftCard.add(fields, BorderLayout.CENTER);
-        leftCard.add(formBtns, BorderLayout.SOUTH);
+        JPanel leftWrapper = new JPanel(new BorderLayout());
+        leftWrapper.setBackground(Color.WHITE);
+        leftWrapper.add(fields, BorderLayout.NORTH);
+        leftWrapper.add(formBtns, BorderLayout.SOUTH);
+        leftCard.add(leftWrapper, BorderLayout.NORTH);
 
         JPanel rightCard = createCardPanel("Daftar Personel Aktif", 0);
         modelPersonel = new DefaultTableModel(new String[]{"ID", "Nama", "NIA", "Status", "Keterangan", "Maks Pinjam", "Denda/Hari"}, 0) {
@@ -313,6 +368,7 @@ public class MainFrame extends JFrame {
         };
         tblPersonel = new JTable(modelPersonel);
         styleTable(tblPersonel);
+        tblPersonel.getColumnModel().getColumn(1).setPreferredWidth(180);
 
         btnTambah.addActionListener(e -> aksiTambahPersonel());
         btnHapus.addActionListener(e -> aksiHapusPersonel());
@@ -331,14 +387,16 @@ public class MainFrame extends JFrame {
         panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         panel.add(createPageTitle("Sirkulasi Peminjaman & Pengembalian", "Catat peminjaman alat lapangan dan pantau pengembalian stok"), BorderLayout.NORTH);
 
-        JPanel leftCard = createCardPanel("Form Peminjaman Baru", 285);
+        JPanel leftCard = createCardPanel("Form Peminjaman Baru", 295);
         JPanel fields = new JPanel(new GridLayout(6, 1, 4, 6));
         fields.setBackground(Color.WHITE);
 
         cmbPeminjam = new JComboBox<>();
         cmbPeminjam.setBackground(Color.WHITE);
+        cmbPeminjam.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         cmbAlatPinjam = new JComboBox<>();
         cmbAlatPinjam.setBackground(Color.WHITE);
+        cmbAlatPinjam.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         txtJumlahPinjam = createStyledTextField("1");
 
         fields.add(createStyledLabel("Peminjam"));
@@ -348,18 +406,23 @@ public class MainFrame extends JFrame {
         fields.add(createStyledLabel("Jumlah Unit"));
         fields.add(txtJumlahPinjam);
 
-        JPanel formBtns = new JPanel(new GridLayout(3, 1, 0, 6));
+        JPanel formBtns = new JPanel(new GridLayout(4, 1, 0, 6));
         formBtns.setBackground(Color.WHITE);
         formBtns.setBorder(BorderFactory.createEmptyBorder(14, 0, 0, 0));
         JButton btnPinjam = createStyledButton("Proses Peminjaman", AKSI_SIMPAN);
         JButton btnKembali = createStyledButton("Tandai Dikembalikan", AKSI_UBAH);
+        JButton btnHapusTrx = createStyledButton("Hapus Riwayat Terpilih", AKSI_HAPUS);
         JButton btnEksporTrx = createStyledButton("Ekspor Laporan (CSV)", AKSI_EKSPOR);
         formBtns.add(btnPinjam);
         formBtns.add(btnKembali);
+        formBtns.add(btnHapusTrx);
         formBtns.add(btnEksporTrx);
 
-        leftCard.add(fields, BorderLayout.NORTH);
-        leftCard.add(formBtns, BorderLayout.SOUTH);
+        JPanel leftWrapper = new JPanel(new BorderLayout());
+        leftWrapper.setBackground(Color.WHITE);
+        leftWrapper.add(fields, BorderLayout.NORTH);
+        leftWrapper.add(formBtns, BorderLayout.SOUTH);
+        leftCard.add(leftWrapper, BorderLayout.NORTH);
 
         JPanel rightCard = createCardPanel("Riwayat Transaksi Peminjaman", 0);
         modelTransaksi = new DefaultTableModel(new String[]{"ID Trx", "Peminjam", "Alat", "Jumlah", "Tanggal Pinjam", "Status"}, 0) {
@@ -368,9 +431,14 @@ public class MainFrame extends JFrame {
         };
         tblTransaksi = new JTable(modelTransaksi);
         styleTable(tblTransaksi);
+        tblTransaksi.getColumnModel().getColumn(0).setPreferredWidth(55);
+        tblTransaksi.getColumnModel().getColumn(1).setPreferredWidth(155);
+        tblTransaksi.getColumnModel().getColumn(2).setPreferredWidth(185);
+        tblTransaksi.getColumnModel().getColumn(3).setPreferredWidth(60);
 
         btnPinjam.addActionListener(e -> aksiProsesPinjam());
         btnKembali.addActionListener(e -> aksiProsesKembali());
+        btnHapusTrx.addActionListener(e -> aksiHapusTransaksi());
         btnEksporTrx.addActionListener(e -> aksiEksporTransaksi());
 
         rightCard.add(createStyledScrollPane(tblTransaksi), BorderLayout.CENTER);
@@ -381,13 +449,34 @@ public class MainFrame extends JFrame {
     }
 
     // ================= HELPER KOMPONEN UI =================
+    private JPanel createKpiCard(String title, JLabel valueLabel, Color accentColor) {
+        JPanel card = new JPanel(new GridLayout(2, 1, 0, 2));
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(new Color(226, 232, 240)),
+                        BorderFactory.createMatteBorder(0, 4, 0, 0, accentColor)),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+
+        JLabel lblTitle = new JLabel(title);
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        lblTitle.setForeground(new Color(100, 116, 139));
+
+        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        valueLabel.setForeground(accentColor);
+
+        card.add(lblTitle);
+        card.add(valueLabel);
+        return card;
+    }
+
     private JPanel createPageTitle(String judul, String subjudul) {
         JPanel header = new JPanel(new GridLayout(2, 1, 0, 2));
         header.setBackground(LATAR_UTAMA);
         header.setBorder(BorderFactory.createMatteBorder(0, 4, 0, 0, SIDEBAR_AKTIF));
 
         JLabel lblTitle = new JLabel("  " + judul);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
         lblTitle.setForeground(SIDEBAR_BG);
 
         JLabel lblSub = new JLabel("  " + subjudul);
@@ -424,9 +513,10 @@ public class MainFrame extends JFrame {
     private JTextField createStyledTextField(String nilaiAwal) {
         JTextField field = new JTextField(nilaiAwal);
         field.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        field.setPreferredSize(new Dimension(0, 28));
         field.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(203, 213, 225)),
-                BorderFactory.createEmptyBorder(4, 7, 4, 7)));
+                BorderFactory.createEmptyBorder(4, 8, 4, 8)));
         return field;
     }
 
@@ -441,6 +531,16 @@ public class MainFrame extends JFrame {
         btn.setFocusPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        btn.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                btn.setBackground(warnaLatar.darker());
+            }
+            @Override
+            public void mouseExited(MouseEvent e) {
+                btn.setBackground(warnaLatar);
+            }
+        });
         return btn;
     }
 
@@ -453,26 +553,56 @@ public class MainFrame extends JFrame {
 
     private void styleTable(JTable table) {
         table.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        table.setRowHeight(26);
+        table.setRowHeight(28);
         table.setGridColor(new Color(226, 232, 240));
         table.setSelectionBackground(BARIS_SELEKSI);
         table.setSelectionForeground(SIDEBAR_BG);
+        table.setShowVerticalLines(false);
 
         JTableHeader header = table.getTableHeader();
         header.setFont(new Font("Segoe UI", Font.BOLD, 12));
         header.setBackground(HEADER_TABEL);
         header.setForeground(Color.WHITE);
         header.setOpaque(true);
-        header.setPreferredSize(new Dimension(header.getWidth(), 30));
+        header.setPreferredSize(new Dimension(header.getWidth(), 32));
 
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(
                     JTable t, Object val, boolean isSelected, boolean hasFocus, int row, int col) {
-                Component c = super.getTableCellRendererComponent(t, val, isSelected, hasFocus, row, col);
+                JLabel c = (JLabel) super.getTableCellRendererComponent(t, val, isSelected, hasFocus, row, col);
+                c.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 8));
+                String text = val == null ? "" : val.toString();
+                String colName = t.getColumnName(col);
+
+                if ("Stok".equals(colName) || "Jumlah".equals(colName) || "ID Trx".equals(colName)) {
+                    c.setHorizontalAlignment(SwingConstants.CENTER);
+                } else {
+                    c.setHorizontalAlignment(SwingConstants.LEFT);
+                }
+
                 if (!isSelected) {
                     c.setBackground(row % 2 == 0 ? Color.WHITE : BARIS_GENAP);
                     c.setForeground(SIDEBAR_BG);
+                    c.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
+                    if ("Baik".equalsIgnoreCase(text) || "DIKEMBALIKAN".equalsIgnoreCase(text)) {
+                        c.setForeground(new Color(13, 148, 136));
+                        c.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                    } else if ("Kurang Baik".equalsIgnoreCase(text) || "DIPINJAM".equalsIgnoreCase(text)) {
+                        c.setForeground(new Color(217, 70, 38));
+                        c.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                    } else if ("PENGURUS".equalsIgnoreCase(text)) {
+                        c.setForeground(AKSI_UBAH);
+                        c.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                    } else if ("Stok".equals(colName)) {
+                        try {
+                            if (Integer.parseInt(text) <= 2) {
+                                c.setForeground(AKSI_HAPUS);
+                                c.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                            }
+                        } catch (NumberFormatException ignored) {}
+                    }
                 }
                 return c;
             }
@@ -616,6 +746,36 @@ public class MainFrame extends JFrame {
         }
     }
 
+    private void aksiHapusTransaksi() {
+        int row = tblTransaksi.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih baris riwayat transaksi yang akan dihapus terlebih dahulu.");
+            return;
+        }
+        int idTrx = Integer.parseInt(modelTransaksi.getValueAt(row, 0).toString());
+        String status = modelTransaksi.getValueAt(row, 5).toString();
+
+        if ("DIPINJAM".equalsIgnoreCase(status)) {
+            JOptionPane.showMessageDialog(this,
+                    "Transaksi masih berstatus DIPINJAM. Klik 'Tandai Dikembalikan' terlebih dahulu agar stok alat kembali normal.",
+                    "Tidak Dapat Menghapus", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int konfirmasi = JOptionPane.showConfirmDialog(this,
+                "Yakin ingin menghapus riwayat transaksi ID #" + idTrx + "?",
+                "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            try {
+                transaksiDAO.delete(idTrx);
+                refreshAllData();
+                JOptionPane.showMessageDialog(this, "Riwayat transaksi berhasil dihapus.");
+            } catch (SimapagException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
     private void aksiEksporAlat() {
         JFileChooser chooser = new JFileChooser();
         chooser.setSelectedFile(new File("laporan_inventaris_mapagratwa.csv"));
@@ -661,6 +821,14 @@ public class MainFrame extends JFrame {
     private void loadTabelAlat(boolean urutStok, String keyword) {
         try {
             List<AlatOutdoor> list = alatDAO.getAll();
+            int totalUnit = list.stream().mapToInt(AlatOutdoor::getStok).sum();
+            long perluPerhatian = list.stream()
+                    .filter(a -> a.getStok() <= 2 || !"Baik".equalsIgnoreCase(a.getKondisi()))
+                    .count();
+            lblKpiJenisAlat.setText(list.size() + " Jenis");
+            lblKpiTotalUnit.setText(totalUnit + " Unit");
+            lblKpiPerluPerhatian.setText(perluPerhatian + " Item");
+
             if (!keyword.isEmpty()) {
                 list = list.stream()
                         .filter(a -> a.getNamaAlat().toLowerCase().contains(keyword.toLowerCase()))
